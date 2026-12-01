@@ -9,10 +9,10 @@ const HEKSA_DATA = {
         mapsUrl: 'https://maps.google.com/?q=Krapyak+Tahunan+Jepara'
     },
     kontak: {
-        whatsapp: '6281234567890',
+        whatsapp: '6287747628426',
         pesanAwal: 'Halo Heksa Rotan, saya ingin bertanya tentang katalog dan produk rotan.',
-        instagram: 'https://instagram.com/',
-        facebook: 'https://facebook.com/'
+        instagram: 'https://www.instagram.com/heksarotan.jepara',
+        facebook: 'https://www.facebook.com/heksarotan'
     },
     models3D: [
         {
