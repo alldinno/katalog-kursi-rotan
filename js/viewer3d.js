@@ -3,7 +3,7 @@ function init3DViewer() {
     container.innerHTML = '';
 
     const isMobilePortrait = () => window.innerHeight > window.innerWidth;
-    const viewerHeight = () => (isMobilePortrait() ? '420px' : '460px');
+    const viewerHeight = () => (isMobilePortrait() ? '410px' : '460px');
 
     const wrapper = document.createElement('div');
     wrapper.style.cssText = `position:relative;width:100%;height:${viewerHeight()};border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.16);background:${HEKSA_DATA.bgColor};touch-action:none;`;
@@ -40,6 +40,20 @@ function init3DViewer() {
 
     const switcher = document.createElement('div');
     switcher.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;';
+
+    // Panel keterangan model 3D yang sedang aktif
+    const modelInfoBox = document.createElement('div');
+    modelInfoBox.style.cssText = 'margin-top:12px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;';
+
+    function updateModelInfo(modelCfg) {
+        modelInfoBox.innerHTML = `
+            <div style="max-width:720px;">
+                <div style="font-size:15.5px;font-weight:700;color:#ffd8a8;margin-bottom:4px;">${modelCfg.namaLengkap}</div>
+                <div style="font-size:13px;line-height:1.55;color:#f3e9de;">${modelCfg.keterangan}</div>
+            </div>
+            <a href="${getWaUrl(`Saya ingin menanyakan harga & stok untuk ${modelCfg.namaLengkap}`)}" target="_blank" rel="noopener" style="background:#25D366;color:#111111;text-decoration:none;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:700;">Tanya Kursi Ini</a>
+        `;
+    }
 
     const chairEntity = wrapper.querySelector('#heksa-chair-entity');
     const cameraEntity = wrapper.querySelector('#heksa-camera');
@@ -95,6 +109,31 @@ function init3DViewer() {
     }
 
     const buttons = [];
+    function selectModelByIndex(idx) {
+        const modelCfg = HEKSA_DATA.models3D[idx];
+        if (!modelCfg) return;
+
+        activeModel = modelCfg;
+        const s = getFinalScale(modelCfg);
+        chairEntity.setAttribute('scale', `${s} ${s} ${s}`);
+
+        if (chairEntity.getAttribute('gltf-model') === modelCfg.src) {
+            applyModelTransform();
+        } else {
+            chairEntity.setAttribute('gltf-model', modelCfg.src);
+        }
+
+        buttons.forEach((b, bIdx) => {
+            const active = bIdx === idx;
+            b.style.background = active ? '#ffffff' : 'rgba(255,255,255,0.14)';
+            b.style.color = active ? '#3B281E' : '#ffffff';
+        });
+
+        updateModelInfo(modelCfg);
+    }
+
+    window.selectHeksa3DModel = selectModelByIndex;
+
     HEKSA_DATA.models3D.forEach((modelCfg, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -102,25 +141,7 @@ function init3DViewer() {
         const isFirst = idx === 0;
         btn.style.cssText = `border:none;border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;cursor:pointer;background:${isFirst ? '#ffffff' : 'rgba(255,255,255,0.14)'};color:${isFirst ? '#3B281E' : '#ffffff'};`;
 
-        btn.addEventListener('click', () => {
-            activeModel = modelCfg;
-            const s = getFinalScale(modelCfg);
-            chairEntity.setAttribute('scale', `${s} ${s} ${s}`);
-
-            if (chairEntity.getAttribute('gltf-model') === modelCfg.src) {
-                applyModelTransform();
-            } else {
-                chairEntity.setAttribute('gltf-model', modelCfg.src);
-            }
-
-            buttons.forEach((b) => {
-                b.style.background = 'rgba(255,255,255,0.14)';
-                b.style.color = '#ffffff';
-            });
-            btn.style.background = '#ffffff';
-            btn.style.color = '#3B281E';
-        });
-
+        btn.addEventListener('click', () => selectModelByIndex(idx));
         buttons.push(btn);
         switcher.appendChild(btn);
     });
@@ -134,5 +155,7 @@ function init3DViewer() {
 
     container.appendChild(wrapper);
     container.appendChild(switcher);
+    container.appendChild(modelInfoBox);
+    updateModelInfo(firstModel);
     updateCamera();
 }
