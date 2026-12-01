@@ -17,7 +17,7 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
-            background-color: #ffffff;
+            background-color: #3B281E;
             font-family: system-ui, -apple-system, sans-serif;
             transition: background-color 0.25s ease;
             touch-action: none;
@@ -97,7 +97,7 @@
     <a-scene 
         renderer="colorManagement: true; antialias: true; powerPreference: high-performance;" 
         xr-mode-ui="enabled: true"
-        loading-screen="dotsColor: #333333; backgroundColor: #ffffff"
+        loading-screen="dotsColor: #ffffff; backgroundColor: #3B281E"
         vr-mode-ui="enabled: true">
 
         <!-- Pencahayaan Merata -->
@@ -105,8 +105,8 @@
         <a-light type="directional" position="2 4 3" intensity="0.9"></a-light>
         <a-light type="directional" position="-2 2 -3" intensity="0.6"></a-light>
 
-        <!-- Background Dinamis -->
-        <a-sky id="latar-belakang" color="#ffffff"></a-sky>
+        <!-- Background -->
+        <a-sky id="latar-belakang" color="#3B281E"></a-sky>
 
         <!-- Objek Kursi Aktif -->
         <a-entity 
@@ -142,7 +142,7 @@
         const cameraEntity = document.querySelector('#kamera-utama');
         const skyEntity = document.querySelector('#latar-belakang');
 
-        // Pengaturan dasar per kursi
+        // Pengaturan dasar per kursi dengan background #3B281E
         const chairConfig = {
             'kursi_rotan.glb': {
                 scale: 1,
@@ -152,7 +152,7 @@
                 offsetY: 0,
                 offsetZ: 0,
                 autoCenter: false,
-                bg: '#ffffff'
+                bg: '#3B281E'
             },
             'kursi_rotan1.glb': {
                 scale: 0.45,
@@ -162,7 +162,7 @@
                 offsetY: -0.05,
                 offsetZ: 0,
                 autoCenter: true,
-                bg: '#7c4d2b'
+                bg: '#3B281E'
             },
             'kursi_rotan2.glb': {
                 scale: 0.55,
@@ -172,7 +172,7 @@
                 offsetY: 0,
                 offsetZ: 0,
                 autoCenter: false,
-                bg: '#ffffff'
+                bg: '#3B281E'
             },
             'kursi_rotan3.glb': {
                 scale: 0.035,
@@ -182,7 +182,7 @@
                 offsetY: -0.05,
                 offsetZ: 0,
                 autoCenter: true,
-                bg: '#ffffff'
+                bg: '#3B281E'
             }
         };
 
