@@ -1,161 +1,253 @@
+/**
+ * js/viewer3d.js
+ * Mengelola tampilan interaktif 3D / VR menggunakan A-Frame + orbit-controls
+ * berdasarkan konfigurasi HEKSA_DATA.viewer3D dan HEKSA_HELPERS.
+ */
+
 function init3DViewer() {
-    const container = document.getElementById('viewer-container');
-    container.innerHTML = '';
+    const mount = document.getElementById('viewer-3d-mount');
+    if (!mount || !HEKSA_DATA || !HEKSA_DATA.viewer3D) return;
+
+    const cfg3D = HEKSA_DATA.viewer3D;
+    const tema = HEKSA_DATA.tema;
+    const models = Array.isArray(cfg3D.models) ? cfg3D.models : [];
+    if (models.length === 0) return;
 
     const isMobilePortrait = () => window.innerHeight > window.innerWidth;
-    const viewerHeight = () => (isMobilePortrait() ? '410px' : '460px');
+    const getViewerHeight = () => (isMobilePortrait() ? '410px' : '460px');
 
-    const wrapper = document.createElement('div');
-    wrapper.style.cssText = `position:relative;width:100%;height:${viewerHeight()};border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.16);background:${HEKSA_DATA.bgColor};touch-action:none;`;
+    mount.innerHTML = '';
 
-    const firstModel = HEKSA_DATA.models3D[0];
+    // Wrapper Scene 3D
+    const sceneWrapper = document.createElement('div');
+    sceneWrapper.style.cssText = `
+        position: relative;
+        width: 100%;
+        height: ${getViewerHeight()};
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid ${tema.garisBatas};
+        background: ${cfg3D.backgroundColor || tema.latarUtama};
+        touch-action: none;
+    `;
+
+    // Indikator status memuat model .glb
+    const loadingBadge = document.createElement('div');
+    loadingBadge.style.cssText = `
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        z-index: 15;
+        background: rgba(24, 15, 10, 0.82);
+        border: 1px solid ${tema.garisBatas};
+        color: ${tema.aksenTerang};
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        pointer-events: none;
+    `;
+    loadingBadge.textContent = 'Memuat model 3D...';
+
+    const firstModel = models[0];
     let activeModel = firstModel;
 
-    wrapper.innerHTML = `
+    const amb = cfg3D.pencahayaan?.ambient || { color: '#ffffff', intensity: 1.2 };
+    const dir1 = cfg3D.pencahayaan?.directionalUtama || { color: '#ffffff', intensity: 0.9, position: '2 4 3' };
+    const dir2 = cfg3D.pencahayaan?.directionalSekunder || { color: '#ffffff', intensity: 0.6, position: '-2 2 -3' };
+
+    sceneWrapper.innerHTML = `
         <a-scene
             embedded
             renderer="colorManagement: true; antialias: true; powerPreference: high-performance;"
             xr-mode-ui="enabled: true"
             vr-mode-ui="enabled: true"
             style="width:100%;height:100%;display:block;">
-            <a-light type="ambient" color="#ffffff" intensity="1.2"></a-light>
-            <a-light type="directional" position="2 4 3" intensity="0.9"></a-light>
-            <a-light type="directional" position="-2 2 -3" intensity="0.6"></a-light>
-            <a-sky id="heksa-sky" color="${HEKSA_DATA.bgColor}"></a-sky>
+            <a-light type="ambient" color="${amb.color}" intensity="${amb.intensity}"></a-light>
+            <a-light type="directional" color="${dir1.color}" intensity="${dir1.intensity}" position="${dir1.position}"></a-light>
+            <a-light type="directional" color="${dir2.color}" intensity="${dir2.intensity}" position="${dir2.position}"></a-light>
+            <a-sky id="heksa-3d-sky" color="${cfg3D.backgroundColor || tema.latarUtama}"></a-sky>
             <a-entity
-                id="heksa-chair-entity"
+                id="heksa-3d-model"
                 gltf-model="${firstModel.src}"
-                position="0 ${firstModel.baseY} 0"
-                rotation="0 25 0"
+                position="0 ${firstModel.baseY ?? -0.45} 0"
+                rotation="${firstModel.rotation || '0 25 0'}"
                 scale="${firstModel.scale} ${firstModel.scale} ${firstModel.scale}">
             </a-entity>
             <a-entity
-                id="heksa-camera"
+                id="heksa-3d-camera"
                 camera
                 look-controls="enabled: false"
-                orbit-controls="target: 0 0 0; initialPosition: 0 0.35 1.5; minDistance: 0.45; maxDistance: 5.5; rotateSpeed: 1.6; zoomSpeed: 1.25; enablePan: false; enableDamping: true; dampingFactor: 0.12;">
+                orbit-controls="target: ${cfg3D.kamera?.target || '0 0 0'}; initialPosition: ${cfg3D.kamera?.posisiDesktop || '0 0.35 1.35'}; minDistance: ${cfg3D.kamera?.minDistance ?? 0.45}; maxDistance: ${cfg3D.kamera?.maxDistance ?? 5.5}; rotateSpeed: ${cfg3D.kamera?.rotateSpeed ?? 1.6}; zoomSpeed: ${cfg3D.kamera?.zoomSpeed ?? 1.25}; enablePan: ${cfg3D.kamera?.enablePan ? 'true' : 'false'}; enableDamping: ${cfg3D.kamera?.enableDamping !== false ? 'true' : 'false'}; dampingFactor: ${cfg3D.kamera?.dampingFactor ?? 0.12};">
             </a-entity>
         </a-scene>
     `;
 
-    const switcher = document.createElement('div');
-    switcher.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;';
+    sceneWrapper.appendChild(loadingBadge);
 
-    // Panel keterangan model 3D yang sedang aktif
-    const modelInfoBox = document.createElement('div');
-    modelInfoBox.style.cssText = 'margin-top:12px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;';
+    // Baris tombol pemilih model kursi
+    const switcherBar = document.createElement('div');
+    switcherBar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;';
 
-    function updateModelInfo(modelCfg) {
-        modelInfoBox.innerHTML = `
-            <div style="max-width:720px;">
-                <div style="font-size:15.5px;font-weight:700;color:#ffd8a8;margin-bottom:4px;">${modelCfg.namaLengkap}</div>
-                <div style="font-size:13px;line-height:1.55;color:#f3e9de;">${modelCfg.keterangan}</div>
+    // Panel detail model 3D aktif
+    const detailPanel = document.createElement('div');
+    detailPanel.style.cssText = `
+        margin-top: 12px;
+        background: ${tema.latarKartu};
+        border: 1px solid ${tema.garisBatas};
+        border-radius: 14px;
+        padding: 14px 16px;
+    `;
+
+    function updateDetailPanel(modelCfg) {
+        detailPanel.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
+                <div style="font-size:15.5px;font-weight:700;color:${tema.aksenHangat};">${modelCfg.namaTampil || modelCfg.tombolLabel}</div>
+                <span style="font-size:11.5px;color:${tema.teksSekunder};">${modelCfg.src}</span>
             </div>
-            <a href="${getWaUrl(`Saya ingin menanyakan harga & stok untuk ${modelCfg.namaLengkap}`)}" target="_blank" rel="noopener" style="background:#25D366;color:#111111;text-decoration:none;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:700;">Tanya Kursi Ini</a>
+            <p style="margin:0;font-size:13px;line-height:1.58;color:${tema.teksSekunder};">${modelCfg.catatan || ''}</p>
         `;
     }
 
-    const chairEntity = wrapper.querySelector('#heksa-chair-entity');
-    const cameraEntity = wrapper.querySelector('#heksa-camera');
+    const modelEntity = sceneWrapper.querySelector('#heksa-3d-model');
+    const cameraEntity = sceneWrapper.querySelector('#heksa-3d-camera');
 
-    function getFinalScale(cfg) {
-        const factor = isMobilePortrait() ? (cfg.mobileScaleFactor || 0.85) : 1;
-        return cfg.scale * factor;
+    function getComputedScale(modelCfg) {
+        const mobileFactor = isMobilePortrait() ? (modelCfg.mobileScaleFactor || 0.85) : 1;
+        return (modelCfg.scale || 1) * mobileFactor;
     }
 
-    function updateCamera() {
-        const zPos = isMobilePortrait() ? 1.75 : 1.35;
-        const yPos = isMobilePortrait() ? 0.38 : 0.35;
+    function syncCameraPosition() {
+        if (!cameraEntity || !cfg3D.kamera) return;
+        const pos = isMobilePortrait()
+            ? (cfg3D.kamera.posisiMobilePortrait || '0 0.38 1.75')
+            : (cfg3D.kamera.posisiDesktop || '0 0.35 1.35');
+
         cameraEntity.setAttribute('orbit-controls', {
-            target: '0 0 0',
-            initialPosition: `0 ${yPos} ${zPos}`,
-            minDistance: 0.45,
-            maxDistance: 5.5,
-            rotateSpeed: 1.6,
-            zoomSpeed: 1.25,
-            enablePan: false,
-            enableDamping: true,
-            dampingFactor: 0.12
+            target: cfg3D.kamera.target || '0 0 0',
+            initialPosition: pos,
+            minDistance: cfg3D.kamera.minDistance ?? 0.45,
+            maxDistance: cfg3D.kamera.maxDistance ?? 5.5,
+            rotateSpeed: cfg3D.kamera.rotateSpeed ?? 1.6,
+            zoomSpeed: cfg3D.kamera.zoomSpeed ?? 1.25,
+            enablePan: Boolean(cfg3D.kamera.enablePan),
+            enableDamping: cfg3D.kamera.enableDamping !== false,
+            dampingFactor: cfg3D.kamera.dampingFactor ?? 0.12
         });
     }
 
-    function applyModelTransform() {
-        const mesh = chairEntity.getObject3D('mesh');
-        const finalScale = getFinalScale(activeModel);
-        chairEntity.object3D.scale.set(finalScale, finalScale, finalScale);
-        chairEntity.object3D.position.set(0, activeModel.baseY, 0);
-        chairEntity.object3D.updateMatrixWorld(true);
+    function applyTransformToActiveModel() {
+        if (!modelEntity || !activeModel) return;
 
+        const finalScale = getComputedScale(activeModel);
+        const baseY = activeModel.baseY ?? -0.45;
+        const offX = activeModel.offsetX || 0;
+        const offY = activeModel.offsetY || 0;
+        const offZ = activeModel.offsetZ || 0;
+
+        modelEntity.setAttribute('rotation', activeModel.rotation || '0 25 0');
+        modelEntity.object3D.scale.set(finalScale, finalScale, finalScale);
+        modelEntity.object3D.position.set(0, baseY, 0);
+        modelEntity.object3D.updateMatrixWorld(true);
+
+        const mesh = modelEntity.getObject3D('mesh');
         if (!mesh) return;
 
-        if (activeModel.autoCenter) {
+        if (activeModel.autoCenter && typeof THREE !== 'undefined') {
             const box = new THREE.Box3().setFromObject(mesh);
             if (!box.isEmpty()) {
                 const center = new THREE.Vector3();
                 box.getCenter(center);
-                chairEntity.object3D.position.set(
-                    -center.x + (activeModel.offsetX || 0),
-                    -center.y + (activeModel.offsetY || 0),
-                    -center.z + (activeModel.offsetZ || 0)
+                modelEntity.object3D.position.set(
+                    -center.x + offX,
+                    -center.y + offY,
+                    -center.z + offZ
                 );
+                return;
             }
-        } else {
-            chairEntity.object3D.position.set(
-                activeModel.offsetX || 0,
-                activeModel.baseY + (activeModel.offsetY || 0),
-                activeModel.offsetZ || 0
-            );
         }
+
+        modelEntity.object3D.position.set(offX, baseY + offY, offZ);
     }
 
     const buttons = [];
+
     function selectModelByIndex(idx) {
-        const modelCfg = HEKSA_DATA.models3D[idx];
-        if (!modelCfg) return;
+        const targetCfg = models[idx];
+        if (!targetCfg || !modelEntity) return;
 
-        activeModel = modelCfg;
-        const s = getFinalScale(modelCfg);
-        chairEntity.setAttribute('scale', `${s} ${s} ${s}`);
+        activeModel = targetCfg;
+        const s = getComputedScale(targetCfg);
+        modelEntity.setAttribute('scale', `${s} ${s} ${s}`);
 
-        if (chairEntity.getAttribute('gltf-model') === modelCfg.src) {
-            applyModelTransform();
+        if (modelEntity.getAttribute('gltf-model') === targetCfg.src) {
+            applyTransformToActiveModel();
+            loadingBadge.style.display = 'none';
         } else {
-            chairEntity.setAttribute('gltf-model', modelCfg.src);
+            loadingBadge.textContent = `Memuat ${targetCfg.tombolLabel}...`;
+            loadingBadge.style.display = 'inline-block';
+            modelEntity.setAttribute('gltf-model', targetCfg.src);
         }
 
-        buttons.forEach((b, bIdx) => {
-            const active = bIdx === idx;
-            b.style.background = active ? '#ffffff' : 'rgba(255,255,255,0.14)';
-            b.style.color = active ? '#3B281E' : '#ffffff';
+        buttons.forEach((btn, bIdx) => {
+            const isSelected = bIdx === idx;
+            btn.style.background = isSelected ? tema.aksenTerang : tema.latarKartu;
+            btn.style.color = isSelected ? tema.latarUtama : tema.teksUtama;
+            btn.style.borderColor = isSelected ? tema.aksenTerang : tema.garisBatas;
         });
 
-        updateModelInfo(modelCfg);
+        updateDetailPanel(targetCfg);
     }
 
-    window.selectHeksa3DModel = selectModelByIndex;
+    // Hook agar tombol "Lihat di Model 3D" pada kartu katalog dapat memilih model terkait
+    window.heksaPilihModelBySrc = function (srcFile) {
+        const idx = models.findIndex((m) => m.src === srcFile);
+        if (idx >= 0) {
+            selectModelByIndex(idx);
+        }
+    };
 
-    HEKSA_DATA.models3D.forEach((modelCfg, idx) => {
+    models.forEach((modelCfg, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.textContent = modelCfg.label;
+        btn.textContent = modelCfg.tombolLabel || `Kursi ${idx + 1}`;
         const isFirst = idx === 0;
-        btn.style.cssText = `border:none;border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;cursor:pointer;background:${isFirst ? '#ffffff' : 'rgba(255,255,255,0.14)'};color:${isFirst ? '#3B281E' : '#ffffff'};`;
-
+        btn.style.cssText = `
+            border: 1px solid ${isFirst ? tema.aksenTerang : tema.garisBatas};
+            border-radius: 999px;
+            padding: 8px 15px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            background: ${isFirst ? tema.aksenTerang : tema.latarKartu};
+            color: ${isFirst ? tema.latarUtama : tema.teksUtama};
+        `;
         btn.addEventListener('click', () => selectModelByIndex(idx));
         buttons.push(btn);
-        switcher.appendChild(btn);
+        switcherBar.appendChild(btn);
     });
 
-    chairEntity.addEventListener('model-loaded', applyModelTransform);
+    if (modelEntity) {
+        modelEntity.addEventListener('model-loaded', () => {
+            applyTransformToActiveModel();
+            loadingBadge.style.display = 'none';
+        });
+        modelEntity.addEventListener('model-error', () => {
+            loadingBadge.textContent = 'Gagal memuat model 3D';
+            loadingBadge.style.display = 'inline-block';
+        });
+    }
+
     window.addEventListener('resize', () => {
-        wrapper.style.height = viewerHeight();
-        updateCamera();
-        applyModelTransform();
+        sceneWrapper.style.height = getViewerHeight();
+        syncCameraPosition();
+        applyTransformToActiveModel();
     });
 
-    container.appendChild(wrapper);
-    container.appendChild(switcher);
-    container.appendChild(modelInfoBox);
-    updateModelInfo(firstModel);
-    updateCamera();
+    mount.appendChild(sceneWrapper);
+    mount.appendChild(switcherBar);
+    mount.appendChild(detailPanel);
+
+    updateDetailPanel(firstModel);
+    syncCameraPosition();
 }
