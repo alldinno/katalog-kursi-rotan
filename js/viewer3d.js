@@ -6,7 +6,7 @@
 
 function init3DViewer() {
     const mount = document.getElementById('viewer-3d-mount');
-    if (!mount || !HEKSA_DATA || !HEKSA_DATA.viewer3D) return;
+    if (!mount || typeof HEKSA_DATA === 'undefined' || !HEKSA_DATA.viewer3D) return;
 
     const cfg3D = HEKSA_DATA.viewer3D;
     const tema = HEKSA_DATA.tema;
@@ -15,6 +15,28 @@ function init3DViewer() {
 
     const isMobilePortrait = () => window.innerHeight > window.innerWidth;
     const getViewerHeight = () => (isMobilePortrait() ? '410px' : '460px');
+
+    const getInitialCameraPos = () => {
+        if (!cfg3D.kamera) return '0 0.35 1.35';
+        return isMobilePortrait()
+            ? (cfg3D.kamera.posisiMobilePortrait || '0 0.38 1.75')
+            : (cfg3D.kamera.posisiDesktop || '0 0.35 1.35');
+    };
+
+    const buildOrbitControlsString = (posStr) => {
+        const cam = cfg3D.kamera || {};
+        return [
+            `target: ${cam.target || '0 0 0'}`,
+            `initialPosition: ${posStr}`,
+            `minDistance: ${cam.minDistance ?? 0.45}`,
+            `maxDistance: ${cam.maxDistance ?? 5.5}`,
+            `rotateSpeed: ${cam.rotateSpeed ?? 1.6}`,
+            `zoomSpeed: ${cam.zoomSpeed ?? 1.25}`,
+            `enablePan: ${cam.enablePan ? 'true' : 'false'}`,
+            `enableDamping: ${cam.enableDamping !== false ? 'true' : 'false'}`,
+            `dampingFactor: ${cam.dampingFactor ?? 0.12}`
+        ].join('; ');
+    };
 
     mount.innerHTML = '';
 
@@ -31,14 +53,14 @@ function init3DViewer() {
         touch-action: none;
     `;
 
-    // Indikator status memuat model .glb
+    // Indikator status memuat / error model .glb
     const loadingBadge = document.createElement('div');
     loadingBadge.style.cssText = `
         position: absolute;
         top: 12px;
         left: 12px;
         z-index: 15;
-        background: rgba(24, 15, 10, 0.82);
+        background: rgba(24, 15, 10, 0.86);
         border: 1px solid ${tema.garisBatas};
         color: ${tema.aksenTerang};
         padding: 6px 12px;
@@ -46,6 +68,7 @@ function init3DViewer() {
         font-size: 12px;
         font-weight: 600;
         pointer-events: none;
+        max-width: calc(100% - 24px);
     `;
     loadingBadge.textContent = 'Memuat model 3D...';
 
@@ -55,6 +78,8 @@ function init3DViewer() {
     const amb = cfg3D.pencahayaan?.ambient || { color: '#ffffff', intensity: 1.2 };
     const dir1 = cfg3D.pencahayaan?.directionalUtama || { color: '#ffffff', intensity: 0.9, position: '2 4 3' };
     const dir2 = cfg3D.pencahayaan?.directionalSekunder || { color: '#ffffff', intensity: 0.6, position: '-2 2 -3' };
+    const initialCamPos = getInitialCameraPos();
+    const initialOrbitStr = buildOrbitControlsString(initialCamPos);
 
     sceneWrapper.innerHTML = `
         <a-scene
@@ -78,7 +103,7 @@ function init3DViewer() {
                 id="heksa-3d-camera"
                 camera
                 look-controls="enabled: false"
-                orbit-controls="target: ${cfg3D.kamera?.target || '0 0 0'}; initialPosition: ${cfg3D.kamera?.posisiDesktop || '0 0.35 1.35'}; minDistance: ${cfg3D.kamera?.minDistance ?? 0.45}; maxDistance: ${cfg3D.kamera?.maxDistance ?? 5.5}; rotateSpeed: ${cfg3D.kamera?.rotateSpeed ?? 1.6}; zoomSpeed: ${cfg3D.kamera?.zoomSpeed ?? 1.25}; enablePan: ${cfg3D.kamera?.enablePan ? 'true' : 'false'}; enableDamping: ${cfg3D.kamera?.enableDamping !== false ? 'true' : 'false'}; dampingFactor: ${cfg3D.kamera?.dampingFactor ?? 0.12};">
+                orbit-controls="${initialOrbitStr}">
             </a-entity>
         </a-scene>
     `;
@@ -109,6 +134,7 @@ function init3DViewer() {
         `;
     }
 
+    const sceneEl = sceneWrapper.querySelector('a-scene');
     const modelEntity = sceneWrapper.querySelector('#heksa-3d-model');
     const cameraEntity = sceneWrapper.querySelector('#heksa-3d-camera');
 
@@ -117,23 +143,25 @@ function init3DViewer() {
         return (modelCfg.scale || 1) * mobileFactor;
     }
 
-    function syncCameraPosition() {
-        if (!cameraEntity || !cfg3D.kamera) return;
-        const pos = isMobilePortrait()
-            ? (cfg3D.kamera.posisiMobilePortrait || '0 0.38 1.75')
-            : (cfg3D.kamera.posisiDesktop || '0 0.35 1.35');
+    function applyCameraPosition(resetOrbit = false) {
+        if (!cameraEntity) return;
+        const pos = getInitialCameraPos();
+        cameraEntity.setAttribute('orbit-controls', buildOrbitControlsString(pos));
 
-        cameraEntity.setAttribute('orbit-controls', {
-            target: cfg3D.kamera.target || '0 0 0',
-            initialPosition: pos,
-            minDistance: cfg3D.kamera.minDistance ?? 0.45,
-            maxDistance: cfg3D.kamera.maxDistance ?? 5.5,
-            rotateSpeed: cfg3D.kamera.rotateSpeed ?? 1.6,
-            zoomSpeed: cfg3D.kamera.zoomSpeed ?? 1.25,
-            enablePan: Boolean(cfg3D.kamera.enablePan),
-            enableDamping: cfg3D.kamera.enableDamping !== false,
-            dampingFactor: cfg3D.kamera.dampingFactor ?? 0.12
-        });
+        if (resetOrbit) {
+            const orbitComp = cameraEntity.components && cameraEntity.components['orbit-controls'];
+            if (orbitComp && orbitComp.controls) {
+                const parts = pos.split(/\s+/).map(Number);
+                if (parts.length === 3 && parts.every((n) => !Number.isNaN(n))) {
+                    orbitComp.controls.object.position.set(parts[0], parts[1], parts[2]);
+                }
+                const targetParts = (cfg3D.kamera?.target || '0 0 0').split(/\s+/).map(Number);
+                if (targetParts.length === 3 && targetParts.every((n) => !Number.isNaN(n))) {
+                    orbitComp.controls.target.set(targetParts[0], targetParts[1], targetParts[2]);
+                }
+                orbitComp.controls.update();
+            }
+        }
     }
 
     function applyTransformToActiveModel() {
@@ -184,7 +212,7 @@ function init3DViewer() {
             applyTransformToActiveModel();
             loadingBadge.style.display = 'none';
         } else {
-            loadingBadge.textContent = `Memuat ${targetCfg.tombolLabel}...`;
+            loadingBadge.textContent = `Memuat ${targetCfg.tombolLabel} (${targetCfg.src})...`;
             loadingBadge.style.display = 'inline-block';
             modelEntity.setAttribute('gltf-model', targetCfg.src);
         }
@@ -227,20 +255,27 @@ function init3DViewer() {
         switcherBar.appendChild(btn);
     });
 
+    if (sceneEl) {
+        sceneEl.addEventListener('loaded', () => {
+            applyCameraPosition(true);
+        });
+    }
+
     if (modelEntity) {
         modelEntity.addEventListener('model-loaded', () => {
             applyTransformToActiveModel();
             loadingBadge.style.display = 'none';
         });
-        modelEntity.addEventListener('model-error', () => {
-            loadingBadge.textContent = 'Gagal memuat model 3D';
+        modelEntity.addEventListener('model-error', (err) => {
+            const detailErr = err?.detail?.src || activeModel?.src || '';
+            loadingBadge.textContent = `Gagal memuat model 3D${detailErr ? `: ${detailErr}` : ''}`;
             loadingBadge.style.display = 'inline-block';
         });
     }
 
     window.addEventListener('resize', () => {
         sceneWrapper.style.height = getViewerHeight();
-        syncCameraPosition();
+        applyCameraPosition(false);
         applyTransformToActiveModel();
     });
 
@@ -249,5 +284,5 @@ function init3DViewer() {
     mount.appendChild(detailPanel);
 
     updateDetailPanel(firstModel);
-    syncCameraPosition();
+    applyCameraPosition(false);
 }
