@@ -10,9 +10,9 @@ const HEKSA_DATA = Object.freeze({
     // =========================================================================
     brand: {
         nama: 'Heksa Rotan',
-        tagline: 'Kerajinan Anyaman, Bahan Baku, Lembaran & Furnitur Rotan Jepara',
+        tagline: 'Kerajinan Anyaman, Material Anyaman, & Lembaran Rotan Jepara',
         logoTeks: 'HEKSA ROTAN',
-        gambarLogo: '', // Opsional: isi path gambar logo jika ada, misal 'img/logo-heksa.png'
+        gambarLogo: 'image/logo.png',
         bahasa: 'id'
     },
 
@@ -31,10 +31,10 @@ const HEKSA_DATA = Object.freeze({
     // 2. PROFIL SINGKAT, HERO & KEUNGGULAN HEKSA ROTAN
     // =========================================================================
     hero: {
-        labelAtas: 'Sentra Rotan Jepara • Katalog & Tampilan 3D',
-        judulUtama: 'Heksa Rotan — Anyaman, Bahan Baku, Lembaran & Kursi Rotan Berkualitas',
+        labelAtas: 'Sentra Rotan Jepara • Katalog & Model Anyaman',
+        judulUtama: 'Kerajinan Anyaman, Material Anyaman, & Lembaran Rotan Jepara',
         deskripsiSingkat:
-            'Isi di sini deskripsi singkat tentang Heksa Rotan: sejarah singkat, fokus usaha pada model anyaman rotan, bahan baku rotan, lembaran rotan, dan kursi rotan anyaman, serta kemudahan melihat pratinjau model 3D secara langsung.',
+            'Heksa Rotan merupakan usaha mikro, kecil, dan menengah (UMKM) yang bergerak di bidang kerajinan anyaman rotan dan pembuatan furniture berbahan rotan. Usaha ini didirikan pada tahun 2020 yang berlokasi di Desa Krapyak Jepara. Berawal dari Usaha Keluarga lalu, usaha ini terus berkembang dengan menghadirkan berbagai produk kerajinan dan furniture rotan yang mengutamakan [nilai utama usaha, misalnya kualitas, ketelitian, dan keindahan desain]. Hingga saat ini, Heksa Rotan melayani berbagai kebutuhan pelanggan, mulai dari Jasa Anyaman hingga pembuatan furniture berdasarkan permintaan dan desain khusus pelanggan.',
         tombolUtama: {
             teks: 'Chat WhatsApp',
             tujuan: '#kontak-section' // Bisa diarahkan ke link WA atau bagian kontak/chat
@@ -43,50 +43,35 @@ const HEKSA_DATA = Object.freeze({
             teks: 'Jelajahi Model 3D',
             tujuan: '#viewer-3d-section'
         },
-        sorotanAngka: [
-            {
-                nilai: '4 Kategori',
-                label: 'Anyaman, Bahan Baku, Lembaran & Kursi'
-            },
-            {
-                nilai: '4 Model 3D',
-                label: 'Pratinjau Interaktif & VR'
-            },
-            {
-                nilai: 'Jepara',
-                label: 'Kualitas Pengrajin Lokal'
-            }
-        ]
     },
 
     tentang: {
-        judul: 'Tentang Heksa Rotan',
+        judul: 'About Us',
         ringkasan:
-            'Tuliskan profil lengkap Heksa Rotan di sini: bagaimana proses pemilihan rotan, keahlian menganyam, standar kualitas produksi, serta komitmen melayani kebutuhan pelanggan maupun mitra usaha.',
+            'Heksa Rotan hadir sebagai penyedia jasa kerajinan dan furniture anyaman rotan yang menggabungkan keterampilan tradisional dengan kebutuhan desain modern. Kami menghadirkan berbagai produk rotan yang dibuat melalui proses pengerjaan secara manual maupun alami sesuai dengan motif.',
         paragrafTambahan: [
-            'Paragraf ke-2: Ceritakan keunggulan khas Heksa Rotan, misalnya ketelitian motif anyaman, variasi lembaran rotan, atau ketahanan struktur kursi rotan.',
-            'Paragraf ke-3: Jelaskan bagaimana katalog digital dan tampilan 3D membantu pelanggan melihat detail produk sebelum menghubungi tim Heksa Rotan.'
+            'Dengan mengutamakan kebutuhan dari konsumen, kami berkomitmen untuk memberikan produk dan layanan terbaik bagi setiap pelanggan.'
         ],
         keunggulan: [
             {
                 kode: '01',
-                judul: 'Pilihan Anyaman Beragam',
-                deskripsi: 'Isi penjelasan mengenai ragam motif anyaman rotan yang tersedia.'
+                judul: 'Banyak Pilihan, Banyak Kreasi',
+                deskripsi: 'Tersedia berbagai pilihan motif dan model anyaman rotan yang dapat disesuaikan dengan kebutuhan kerajinan maupun furniture.'
             },
             {
                 kode: '02',
-                judul: 'Bahan Baku & Lembaran Terjaga',
-                deskripsi: 'Isi penjelasan mengenai kualitas bahan baku rotan serta lembaran rotan siap pakai.'
+                judul: 'Material',
+                deskripsi: 'Beragam Bahan untuk Berbagai Kebutuhan'
             },
             {
                 kode: '03',
-                judul: 'Kursi Anyaman Berkarakter',
-                deskripsi: 'Isi penjelasan mengenai desain, kenyamanan, dan ketahanan kursi rotan.'
+                judul: 'Keindahan Furniture Anyaman',
+                deskripsi: 'Menghadirkan berbagai model kursi dan furniture rotan dengan tampilan khas anyaman yang memberikan nuansa alami pada ruangan.'
             },
             {
                 kode: '04',
-                judul: 'Tampilan 3D Interaktif',
-                deskripsi: 'Pengunjung dapat memutar dan memperbesar model kursi 3D langsung di browser.'
+                judul: 'Kenali Produk Lebih Dekat',
+                deskripsi: 'Punya model atau ukuran sendiri? Konsultasikan kebutuhan Anda untuk pembuatan produk rotan sesuai permintaan.'
             }
         ]
     },
@@ -95,11 +80,11 @@ const HEKSA_DATA = Object.freeze({
     // 3. LOKASI, KONTAK, WHATSAPP & MEDIA SOSIAL
     // =========================================================================
     lokasi: {
-        judul: 'Lokasi Heksa Rotan',
-        namaTempat: 'Workshop / Showroom Heksa Rotan',
+        judul: 'Kunjungi Heksa Rotan',
+        namaTempat: 'Workshop Heksa Rotan',
         alamatLengkap: 'Desa Krapyak, Kecamatan Tahunan, Kabupaten Jepara, Jawa Tengah',
-        catatanAkses: 'Isi patokan atau petunjuk arah menuju lokasi jika diperlukan.',
-        jamBuka: 'Isi jam operasional, misal: Senin – Sabtu, 08.00 – 17.00 WIB',
+        catatanAkses: 'Silakan hubungi kami jika membutuhkan petunjuk arah menuju workshop.',
+        jamBuka: 'Senin – Sabtu, 08.00 – 17.00 WIB',
         koordinat: {
             lat: '', // Opsional, misal '-6.59...'
             lng: ''  // Opsional, misal '110.66...'
@@ -111,22 +96,22 @@ const HEKSA_DATA = Object.freeze({
     kontak: {
         judul: 'Hubungi & Ikuti Heksa Rotan',
         whatsapp: {
-            nomor: '6280000000000', // Isi dengan nomor WA aktif (awali dengan kode negara 62, tanpa + atau spasi)
-            labelTampil: 'Isi nomor WA tampil, misal: +62 812-xxxx-xxxx',
+            nomor: '6287747628426', 
+            labelTampil: 'Isi nomor WA tampil, misal: +62 877-4762-8426',
             teksTombolChat: 'Chat WhatsApp',
             pesanBawaan: 'Halo Heksa Rotan, saya ingin menanyakan informasi produk rotan.'
         },
         instagram: {
             aktif: true,
-            username: '@heksarotan', // Isi username IG Heksa Rotan
+            username: '@heksarotan.jepara',
             label: 'Instagram',
-            url: 'https://www.instagram.com/' // Isi link profil Instagram
+            url: 'https://www.instagram.com/'
         },
         facebook: {
             aktif: true,
-            namaHalaman: 'Heksa Rotan', // Isi nama halaman/akun Facebook
+            namaHalaman: 'Heksa Rotan',
             label: 'Facebook',
-            url: 'https://www.facebook.com/' // Isi link profil/halaman Facebook
+            url: 'https://www.facebook.com/'
         }
     },
 
@@ -138,149 +123,150 @@ const HEKSA_DATA = Object.freeze({
         {
             id: 'semua',
             nama: 'Semua Produk',
-            deskripsi: 'Menampilkan seluruh koleksi model anyaman, bahan baku, lembaran, dan kursi rotan.'
+            deskripsi: ''
         },
         {
             id: 'model-anyaman',
             nama: 'Model Anyaman',
-            deskripsi: 'Isi keterangan umum mengenai berbagai pola/model anyaman rotan Heksa Rotan.'
+            deskripsi: ''
         },
         {
             id: 'bahan-baku',
             nama: 'Bahan Baku Rotan',
-            deskripsi: 'Isi keterangan umum mengenai jenis bahan baku rotan yang tersedia.'
+            deskripsi: ''
         },
         {
             id: 'lembaran',
             nama: 'Lembaran Rotan',
-            deskripsi: 'Isi keterangan umum mengenai produk lembaran rotan (rattan sheets).'
+            deskripsi: ''
         },
         {
             id: 'kursi-anyaman',
             nama: 'Kursi Anyaman',
-            deskripsi: 'Isi keterangan umum mengenai model kursi yang sudah dianyam.'
+            deskripsi: ''
         }
     ],
 
-    katalogItem: [
-        // --- KATEGORI: MODEL ANYAMAN ---
-        {
-            id: 'anyaman-1',
-            kategori: 'model-anyaman',
-            nama: 'Isi Nama Model Anyaman 1',
-            kodeProduk: 'ANY-01',
-            gambar: 'image/bar_square.jpg', // Opsional: isi path foto utama, misal 'img/anyaman-1.jpg'
-            galeri: [], // Opsional: isi beberapa foto sekaligus, misal ['img/anyaman-1a.jpg', 'img/anyaman-1b.jpg']
-            spesifikasi: 'Isi motif / tingkat kerapatan / warna',
-            deskripsi: 'Isi penjelasan detail model anyaman rotan ini.',
-            terhubungModel3D: null
-        },
-        {
-            id: 'anyaman-2',
-            kategori: 'model-anyaman',
-            nama: 'Isi Nama Model Anyaman 2',
-            kodeProduk: 'ANY-02',
-            gambar: 'image/kevin_square.jpg',
-            galeri: [],
-            spesifikasi: 'Isi motif / tingkat kerapatan / warna',
-            deskripsi: 'Isi penjelasan detail model anyaman rotan ini.',
-            terhubungModel3D: null
-        },
+   
+katalogItem: [
+    // --- KATEGORI: MODEL ANYAMAN ---
+    {
+        id: 'anyaman-1',
+        kategori: 'model-anyaman',
+        nama: 'Anyaman Pola Kotak',
+        kodeProduk: 'ANY-01',
+        gambar: 'image/bar_square.jpg',
+        galeri: [],
+        spesifikasi: 'Motif kotak dengan susunan anyaman yang rapi dan teratur.',
+        deskripsi: 'Anyaman dengan pola kotak yang memberikan tampilan sederhana namun tetap menarik. Cocok digunakan untuk berbagai kebutuhan kerajinan dan pembuatan furniture rotan.',
+        terhubungModel3D: null
+    },
+    {
+        id: 'anyaman-2',
+        kategori: 'model-anyaman',
+        nama: 'Anyaman Pola Kevin',
+        kodeProduk: 'ANY-02',
+        gambar: 'image/kevin_square.jpg',
+        galeri: [],
+        spesifikasi: 'Pola anyaman khas dengan susunan yang teratur.',
+        deskripsi: 'Pilihan model anyaman dengan tampilan khas yang dapat menjadi elemen menarik dalam pembuatan berbagai produk rotan. Dapat digunakan untuk kebutuhan furniture maupun kerajinan dekoratif.',
+        terhubungModel3D: null
+    },
 
-        // --- KATEGORI: BAHAN BAKU ROTAN ---
-        {
-            id: 'bahan-1',
-            kategori: 'bahan-baku',
-            nama: 'Isi Nama Bahan Baku Rotan 1',
-            kodeProduk: 'BB-01',
-            gambar: 'image/rope_gepeng.jpg', // Opsional: isi path foto bahan baku, misal 'img/bahan-baku-1.jpg'
-            galeri: [], // Opsional: isi beberapa foto bahan baku jika ada
-            spesifikasi: 'Isi jenis rotan / ukuran diameter / kondisi',
-            deskripsi: 'Isi penjelasan detail bahan baku rotan ini.',
-            terhubungModel3D: null
-        },
-        {
-            id: 'bahan-2',
-            kategori: 'bahan-baku',
-            nama: 'Isi Nama Bahan Baku Rotan 2',
-            kodeProduk: 'BB-02',
-            gambar: 'image/sketsel.jpg',
-            galeri: [],
-            spesifikasi: 'Isi jenis rotan / ukuran diameter / kondisi',
-            deskripsi: 'Isi penjelasan detail bahan baku rotan ini.',
-            terhubungModel3D: null
-        },
+    // --- KATEGORI: BAHAN BAKU ROTAN ---
+    {
+        id: 'bahan-1',
+        kategori: 'bahan-baku',
+        nama: 'Rotan Gepeng',
+        kodeProduk: 'BB-01',
+        gambar: 'image/rope_gepeng.jpg',
+        galeri: [],
+        spesifikasi: 'Bahan rotan berbentuk pipih untuk kebutuhan anyaman dan kerajinan.',
+        deskripsi: 'Rotan gepeng menjadi salah satu pilihan bahan untuk berbagai kebutuhan kerajinan dan furniture. Bentuknya yang pipih memudahkan proses pengolahan serta memberikan karakter tersendiri pada hasil anyaman.',
+        terhubungModel3D: null
+    },
+    {
+        id: 'bahan-2',
+        kategori: 'bahan-baku',
+        nama: 'Bahan Rotan untuk Furniture',
+        kodeProduk: 'BB-02',
+        gambar: 'image/sketsel.jpg',
+        galeri: [],
+        spesifikasi: 'Pilihan material rotan untuk kebutuhan pembuatan dan pengembangan furniture.',
+        deskripsi: 'Berbagai kebutuhan bahan rotan untuk mendukung proses pembuatan furniture dan kerajinan. Tersedia untuk membantu pengrajin maupun pelaku usaha dalam memenuhi kebutuhan produksi.',
+        terhubungModel3D: null
+    },
 
-        // --- KATEGORI: LEMBARAN ROTAN ---
-        {
-            id: 'lembaran-1',
-            kategori: 'lembaran',
-            nama: 'Isi Nama Lembaran Rotan 1',
-            kodeProduk: 'LMB-01',
-            gambar: 'image/stool_lom.jpg',
-            galeri: [],
-            spesifikasi: 'Isi motif / lebar / panjang / finishing',
-            deskripsi: 'Isi penjelasan detail lembaran rotan ini.',
-            terhubungModel3D: null
-        },
-        {
-            id: 'lembaran-2',
-            kategori: 'lembaran',
-            nama: 'Isi Nama Lembaran Rotan 2',
-            kodeProduk: 'LMB-02',
-            gambar: 'image/bar_square.jpg',
-            galeri: [],
-            spesifikasi: 'Isi motif / lebar / panjang / finishing',
-            deskripsi: 'Isi penjelasan detail lembaran rotan ini.',
-            terhubungModel3D: null
-        },
+    // --- KATEGORI: LEMBARAN ROTAN ---
+    {
+        id: 'lembaran-1',
+        kategori: 'lembaran',
+        nama: 'Lembaran Anyaman Rotan',
+        kodeProduk: 'LMB-01',
+        gambar: 'image/stool_lom.jpg',
+        galeri: [],
+        spesifikasi: 'Lembaran anyaman untuk kebutuhan pelapis dan dekorasi furniture.',
+        deskripsi: 'Lembaran anyaman rotan yang dapat dimanfaatkan untuk berbagai kebutuhan furniture, mulai dari pelapis dudukan kursi hingga elemen dekoratif. Pilihan menarik untuk menghadirkan sentuhan alami pada produk furniture.',
+        terhubungModel3D: null
+    },
+    {
+        id: 'lembaran-2',
+        kategori: 'lembaran',
+        nama: 'Lembaran Rotan Motif Kotak',
+        kodeProduk: 'LMB-02',
+        gambar: 'image/bar_square.jpg',
+        galeri: [],
+        spesifikasi: 'Lembaran dengan pola kotak untuk berbagai kebutuhan furniture dan kerajinan.',
+        deskripsi: 'Lembaran rotan dengan motif kotak yang memiliki tampilan sederhana dan serbaguna. Cocok digunakan sebagai material pelengkap furniture, panel dekorasi, maupun berbagai kreasi kerajinan rotan.',
+        terhubungModel3D: null
+    },
 
-        // --- KATEGORI: KURSI ANYAMAN ---
-        {
-            id: 'kursi-1',
-            kategori: 'kursi-anyaman',
-            nama: 'Isi Nama Kursi Anyaman 1',
-            kodeProduk: 'KRS-01',
-            gambar: 'image/kevin_square.jpg',
-            galeri: [],
-            spesifikasi: 'Isi material rangka / anyaman / finishing',
-            deskripsi: 'Isi penjelasan detail kursi rotan anyaman 1.',
-            terhubungModel3D: 'kursi_rotan.glb'
-        },
-        {
-            id: 'kursi-2',
-            kategori: 'kursi-anyaman',
-            nama: 'Isi Nama Kursi Anyaman 2',
-            kodeProduk: 'KRS-02',
-            gambar: 'image/rope_gepeng.jpg',
-            galeri: [],
-            spesifikasi: 'Isi material rangka / anyaman / finishing',
-            deskripsi: 'Isi penjelasan detail kursi rotan anyaman 2.',
-            terhubungModel3D: 'kursi_rotan1.glb'
-        },
-        {
-            id: 'kursi-3',
-            kategori: 'kursi-anyaman',
-            nama: 'Isi Nama Kursi Anyaman 3',
-            kodeProduk: 'KRS-03',
-            gambar: 'image/sketsel.jpg',
-            galeri: [],
-            spesifikasi: 'Isi material rangka / anyaman / finishing',
-            deskripsi: 'Isi penjelasan detail kursi rotan anyaman 3.',
-            terhubungModel3D: 'kursi_rotan2.glb'
-        },
-        {
-            id: 'kursi-4',
-            kategori: 'kursi-anyaman',
-            nama: 'Isi Nama Kursi Anyaman 4',
-            kodeProduk: 'KRS-04',
-            gambar: 'image/stool_lom.jpg',
-            galeri: [],
-            spesifikasi: 'Isi material rangka / anyaman / finishing',
-            deskripsi: 'Isi penjelasan detail kursi rotan anyaman 4.',
-            terhubungModel3D: 'kursi_rotan3.glb'
-        }
-    ],
+    // --- KATEGORI: KURSI ANYAMAN ---
+    {
+        id: 'kursi-1',
+        kategori: 'kursi-anyaman',
+        nama: 'Kursi Rotan Model 01',
+        kodeProduk: 'KRS-01',
+        gambar: 'image/kevin_square.jpg',
+        galeri: [],
+        spesifikasi: 'Furniture kursi dengan detail anyaman rotan.',
+        deskripsi: 'Kursi rotan dengan tampilan anyaman yang memberikan kesan alami dan hangat. Cocok digunakan sebagai pelengkap interior rumah, ruang santai, maupun area komersial.',
+        terhubungModel3D: 'kursi_rotan.glb'
+    },
+    {
+        id: 'kursi-2',
+        kategori: 'kursi-anyaman',
+        nama: 'Kursi Rotan Model 02',
+        kodeProduk: 'KRS-02',
+        gambar: 'image/rope_gepeng.jpg',
+        galeri: [],
+        spesifikasi: 'Kursi dengan elemen anyaman rotan yang memiliki karakter alami.',
+        deskripsi: 'Hadir dengan sentuhan kerajinan anyaman rotan yang memberikan karakter tersendiri pada tampilan kursi. Pilihan furniture untuk melengkapi berbagai konsep ruangan dengan nuansa alami.',
+        terhubungModel3D: 'kursi_rotan1.glb'
+    },
+    {
+        id: 'kursi-3',
+        kategori: 'kursi-anyaman',
+        nama: 'Kursi Rotan Model 03',
+        kodeProduk: 'KRS-03',
+        gambar: 'image/sketsel.jpg',
+        galeri: [],
+        spesifikasi: 'Furniture kursi dengan desain berbasis kerajinan rotan.',
+        deskripsi: 'Perpaduan fungsi furniture dan keindahan kerajinan rotan dalam sebuah produk kursi. Dapat menjadi pilihan untuk melengkapi ruang keluarga, ruang tamu, maupun area bersantai.',
+        terhubungModel3D: 'kursi_rotan2.glb'
+    },
+    {
+        id: 'kursi-4',
+        kategori: 'kursi-anyaman',
+        nama: 'Kursi Rotan Model 04',
+        kodeProduk: 'KRS-04',
+        gambar: 'image/stool_lom.jpg',
+        galeri: [],
+        spesifikasi: 'Furniture kursi dengan sentuhan anyaman rotan.',
+        deskripsi: 'Kursi rotan yang menghadirkan nuansa kerajinan tradisional dalam tampilan furniture. Cocok untuk berbagai kebutuhan interior dengan karakter desain yang mengutamakan keindahan material alami.',
+        terhubungModel3D: 'kursi_rotan3.glb'
+    }
+],
 
     // =========================================================================
     // 5. KONFIGURASI MODEL 3D & VR (.glb)
