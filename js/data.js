@@ -169,7 +169,8 @@ const HEKSA_DATA = Object.freeze({
             kategori: 'model-anyaman',
             nama: 'Isi Nama Model Anyaman 1',
             kodeProduk: 'ANY-01',
-            gambar: '', // Opsional: isi path gambar jika ada, misal 'img/anyaman-1.jpg'
+            gambar: 'image/bar_square.jpg', // Opsional: isi path foto utama, misal 'img/anyaman-1.jpg'
+            galeri: [], // Opsional: isi beberapa foto sekaligus, misal ['img/anyaman-1a.jpg', 'img/anyaman-1b.jpg']
             spesifikasi: 'Isi motif / tingkat kerapatan / warna',
             deskripsi: 'Isi penjelasan detail model anyaman rotan ini.',
             terhubungModel3D: null
@@ -179,7 +180,8 @@ const HEKSA_DATA = Object.freeze({
             kategori: 'model-anyaman',
             nama: 'Isi Nama Model Anyaman 2',
             kodeProduk: 'ANY-02',
-            gambar: '',
+            gambar: 'image/kevin_square.jpg',
+            galeri: [],
             spesifikasi: 'Isi motif / tingkat kerapatan / warna',
             deskripsi: 'Isi penjelasan detail model anyaman rotan ini.',
             terhubungModel3D: null
@@ -191,7 +193,8 @@ const HEKSA_DATA = Object.freeze({
             kategori: 'bahan-baku',
             nama: 'Isi Nama Bahan Baku Rotan 1',
             kodeProduk: 'BB-01',
-            gambar: '',
+            gambar: 'image/rope_gepeng.jpg', // Opsional: isi path foto bahan baku, misal 'img/bahan-baku-1.jpg'
+            galeri: [], // Opsional: isi beberapa foto bahan baku jika ada
             spesifikasi: 'Isi jenis rotan / ukuran diameter / kondisi',
             deskripsi: 'Isi penjelasan detail bahan baku rotan ini.',
             terhubungModel3D: null
@@ -201,7 +204,8 @@ const HEKSA_DATA = Object.freeze({
             kategori: 'bahan-baku',
             nama: 'Isi Nama Bahan Baku Rotan 2',
             kodeProduk: 'BB-02',
-            gambar: '',
+            gambar: 'image/sketsel.jpg',
+            galeri: [],
             spesifikasi: 'Isi jenis rotan / ukuran diameter / kondisi',
             deskripsi: 'Isi penjelasan detail bahan baku rotan ini.',
             terhubungModel3D: null
@@ -213,7 +217,8 @@ const HEKSA_DATA = Object.freeze({
             kategori: 'lembaran',
             nama: 'Isi Nama Lembaran Rotan 1',
             kodeProduk: 'LMB-01',
-            gambar: '',
+            gambar: 'image/stool_lom.jpg',
+            galeri: [],
             spesifikasi: 'Isi motif / lebar / panjang / finishing',
             deskripsi: 'Isi penjelasan detail lembaran rotan ini.',
             terhubungModel3D: null
@@ -223,7 +228,8 @@ const HEKSA_DATA = Object.freeze({
             kategori: 'lembaran',
             nama: 'Isi Nama Lembaran Rotan 2',
             kodeProduk: 'LMB-02',
-            gambar: '',
+            gambar: 'image/bar_square.jpg',
+            galeri: [],
             spesifikasi: 'Isi motif / lebar / panjang / finishing',
             deskripsi: 'Isi penjelasan detail lembaran rotan ini.',
             terhubungModel3D: null
@@ -235,7 +241,8 @@ const HEKSA_DATA = Object.freeze({
             kategori: 'kursi-anyaman',
             nama: 'Isi Nama Kursi Anyaman 1',
             kodeProduk: 'KRS-01',
-            gambar: '',
+            gambar: 'image/kevin_square.jpg',
+            galeri: [],
             spesifikasi: 'Isi material rangka / anyaman / finishing',
             deskripsi: 'Isi penjelasan detail kursi rotan anyaman 1.',
             terhubungModel3D: 'kursi_rotan.glb'
@@ -245,7 +252,8 @@ const HEKSA_DATA = Object.freeze({
             kategori: 'kursi-anyaman',
             nama: 'Isi Nama Kursi Anyaman 2',
             kodeProduk: 'KRS-02',
-            gambar: '',
+            gambar: 'image/rope_gepeng.jpg',
+            galeri: [],
             spesifikasi: 'Isi material rangka / anyaman / finishing',
             deskripsi: 'Isi penjelasan detail kursi rotan anyaman 2.',
             terhubungModel3D: 'kursi_rotan1.glb'
@@ -255,7 +263,8 @@ const HEKSA_DATA = Object.freeze({
             kategori: 'kursi-anyaman',
             nama: 'Isi Nama Kursi Anyaman 3',
             kodeProduk: 'KRS-03',
-            gambar: '',
+            gambar: 'image/sketsel.jpg',
+            galeri: [],
             spesifikasi: 'Isi material rangka / anyaman / finishing',
             deskripsi: 'Isi penjelasan detail kursi rotan anyaman 3.',
             terhubungModel3D: 'kursi_rotan2.glb'
@@ -265,7 +274,8 @@ const HEKSA_DATA = Object.freeze({
             kategori: 'kursi-anyaman',
             nama: 'Isi Nama Kursi Anyaman 4',
             kodeProduk: 'KRS-04',
-            gambar: '',
+            gambar: 'image/stool_lom.jpg',
+            galeri: [],
             spesifikasi: 'Isi material rangka / anyaman / finishing',
             deskripsi: 'Isi penjelasan detail kursi rotan anyaman 4.',
             terhubungModel3D: 'kursi_rotan3.glb'
@@ -376,6 +386,25 @@ const HEKSA_HELPERS = Object.freeze({
             return HEKSA_DATA.katalogItem;
         }
         return HEKSA_DATA.katalogItem.filter((item) => item.kategori === kategoriId);
+    },
+
+    ambilFotoItem(item) {
+        if (!item || typeof item !== 'object') return [];
+        const daftarFoto = [];
+        if (Array.isArray(item.galeri)) {
+            item.galeri.forEach((path) => {
+                if (typeof path === 'string' && path.trim() !== '') {
+                    daftarFoto.push(path.trim());
+                }
+            });
+        }
+        if (typeof item.gambar === 'string' && item.gambar.trim() !== '') {
+            const pathUtama = item.gambar.trim();
+            if (!daftarFoto.includes(pathUtama)) {
+                daftarFoto.unshift(pathUtama);
+            }
+        }
+        return daftarFoto;
     },
 
     cariModel3DBerdasarkanSrc(srcFile) {
